@@ -1,0 +1,473 @@
+Lo más importante de partida es esto: en España, la fuente oficial de publicación de jurisprudencia judicial ordinaria es el CENDOJ (CGPJ), que publica sentencias y resoluciones judiciales y además suministra resoluciones a reutilizadores conforme a la normativa de reutilización del sector público. Para jurisprudencia constitucional, la fuente oficial específica es el Tribunal Constitucional, que tiene su propio buscador; y BOE actúa como gran capa de acceso jurídico y publicación oficial de normas, además de enlazar bases jurídicas y usar identificadores oficiales como ELI. El CENDOJ usa identificadores como ROJ y ECLI, y las resoluciones publicadas en la web están anonimizadas.
+
+1. Objetivo del producto
+
+La web no debería ser “solo un buscador”, sino una plataforma jurídica híbrida con dos modos de interacción:
+
+Búsqueda experta de jurisprudencia: para abogados, compliance, asesoría interna, fiscalidad, laboral, mercantil, civil, penal y contencioso.
+Chatbot jurídico con citas verificables: para consultas en lenguaje natural que traduzcan la pregunta del usuario a búsquedas jurídicas precisas y devuelvan respuestas con fundamento, extractos y enlaces a resoluciones oficiales.
+
+El valor diferencial debe ser: rapidez, trazabilidad, coherencia jurídica, explicabilidad y uso exclusivo de fuentes oficiales o claramente etiquetadas. Esto es especialmente relevante porque en España la publicación oficial y la difusión pública de jurisprudencia tienen reglas concretas de custodia, autenticidad, acceso y protección de datos a cargo del CENDOJ.
+
+2. Alcance inicial correcto en España
+Fuentes mínimas que deberías integrar en la fase 1
+
+A. Jurisdicción ordinaria
+
+Tribunal Supremo
+Audiencia Nacional
+Tribunales Superiores de Justicia
+Audiencias Provinciales
+Selección de resoluciones de órganos unipersonales cuando proceda
+
+Esto encaja con la cobertura pública del buscador de jurisprudencia del CGPJ/CENDOJ.
+
+B. Jurisprudencia constitucional
+
+Sentencias y autos del Tribunal Constitucional
+Metadatos doctrinales y descriptores del buscador del TC
+Enlace al texto original publicado en BOE cuando exista
+
+El buscador del TC permite búsquedas por ECLI, descriptores semánticos, análisis doctrinal, disposiciones citadas y proceso, y ofrece acceso al texto original publicado en BOE y a formatos OpenXML.
+
+C. Capa normativa de contexto
+
+BOE: legislación vigente consolidada
+ELI para normas
+Enlaces cruzados entre norma y jurisprudencia
+
+BOE mantiene la capa de “Información Jurídica” y el proyecto ELI para identificación normalizada de normas.
+
+Fuentes opcionales fase 2
+TJUE / DOUE para cuestiones prejudiciales y derecho UE
+Fiscalía, Consejo de Estado, Abogacía del Estado
+Boletines autonómicos
+Doctrina propia o comentarios editoriales claramente separados de la fuente oficial
+
+BOE ya estructura varias de estas capas en su ecosistema de información jurídica.
+
+3. Principios rectores del sistema
+
+Tu producto debería nacer con estos principios:
+
+Fuente oficial primero. Cada resultado debe indicar con claridad si viene de CENDOJ, TC, BOE u otra fuente.
+
+Respuesta siempre verificable. El chatbot no debería responder sin mostrar:
+
+órgano judicial
+fecha
+ECLI y/o ROJ
+ponente cuando exista
+extractos relevantes
+enlace al documento fuente
+
+El buscador del CGPJ ya expone muchos de estos metadatos como parte natural de la recuperación documental.
+
+Separación entre dato oficial y elaboración IA. La IA puede resumir, comparar o sugerir, pero debe quedar claro qué parte es texto oficial y qué parte es análisis generado.
+
+No dar asesoramiento jurídico personalizado como si fuera dictamen. El producto debe incorporar disclaimers y flenos de riesgo, sobre todo en modo chatbot.
+
+Privacidad por diseño. Las sentencias públicas del CENDOJ están anonimizadas y tu plataforma no debe intentar reidentificar personas.
+
+4. Arquitectura objetivo
+4.1 Arquitectura funcional
+
+Divide el sistema en 7 dominios:
+
+Ingesta de fuentes oficiales
+Normalización y enriquecimiento jurídico
+Motor de indexación y búsqueda
+Motor semántico / RAG
+Frontend web
+Observabilidad, auditoría y gobierno
+Backoffice editorial y legal
+4.2 Arquitectura técnica recomendada
+
+Frontend
+
+Next.js o React con SSR/ISR
+Diseño mobile-first pero optimizado para desktop jurídico
+Sistema de diseño propio con accesibilidad WCAG 2.1 AA
+
+Backend
+
+API Gateway
+Servicios desacoplados:
+search-service
+document-service
+citation-service
+auth-service
+chat-orchestrator
+ingestion-service
+metadata-service
+analytics-service
+
+Persistencia
+
+PostgreSQL para metadatos relacionales
+OpenSearch o Elasticsearch para búsqueda full-text y filtros
+Vector DB para embeddings semánticos
+Object storage para PDFs/XML/HTML/cache documental
+Redis para caché y sesiones
+
+IA
+
+Orquestador RAG
+Clasificador de intención
+Query rewriting jurídico
+Reranker jurídico
+Motor de respuesta con citas
+Guardrails legales y de seguridad
+
+Infraestructura
+
+Kubernetes o ECS
+CI/CD
+observabilidad con logs, métricas, trazas
+WAF, rate limiting, secrets management
+5. Modelo de datos jurídico
+
+Necesitas un modelo canónico de resolución. Cada documento debería tener, como mínimo:
+
+document_id interno
+source_system (CENDOJ, TC, BOE, etc.)
+official_id (ROJ, ECLI, BOE-ID, TC-ID)
+court_level
+court_name
+jurisdiction_order (civil, penal, social, contencioso-administrativo, militar, constitucional)
+resolution_type (sentencia, auto, decreto si aplica)
+resolution_date
+publication_date
+appeal_number / num_recurso
+resolution_number
+ponente
+language
+summary_official
+full_text
+legal_provisions_cited
+ecli
+roj
+territory
+keywords
+procedural_stage
+outcome
+is_anonymized
+source_url
+checksum
+version
+
+Esto encaja con la realidad del buscador de jurisprudencia español, que expone filtros por jurisdicción, tipo de resolución, ECLI, fecha, número de recurso, ponente, idioma y legislación citada.
+
+Enriquecimientos muy valiosos
+extracción de hechos
+extracción del fallo
+ratio decidendi estimada
+disposiciones citadas y artículos
+jurisprudencia citada
+votos particulares
+temas jurídicos normalizados
+embeddings semánticos
+score de autoridad de precedente
+relaciones entre resoluciones
+6. Cómo obtener la información oficial y correcta en España
+
+Aquí está la parte crítica.
+
+6.1 Canal principal: CENDOJ / CGPJ
+
+El CENDOJ es el órgano técnico del CGPJ encargado de la publicación oficial de la jurisprudencia, y además gestiona el suministro de sentencias a reutilizadores conforme a la Ley de Reutilización de la Información del Sector Público. Por tanto, para una plataforma seria, la vía correcta no es solo “scrapear”, sino plantear una estrategia formal de reutilización y suministro con CENDOJ.
+
+Recomendación operativa:
+
+iniciar contacto formal con CENDOJ para validar:
+modalidad de suministro
+condiciones de reutilización
+límites de uso
+formatos disponibles
+frecuencia de actualización
+restricciones de descarga masiva
+requisitos de atribución
+documentar esa relación en un expediente legal/técnico interno
+
+Esto es importante porque el propio entorno CENDOJ muestra control de descargas masivas y la reutilización en España se enmarca en la Ley 37/2007 y su desarrollo reglamentario.
+
+6.2 Jurisprudencia constitucional: Tribunal Constitucional
+
+Para el TC, la fuente oficial es su propio buscador de jurisprudencia. Debes consumir sus resoluciones y metadatos oficiales, idealmente con un pipeline diferenciado porque su estructura doctrinal es distinta a la jurisdicción ordinaria.
+
+6.3 Normativa: BOE
+
+Para dar contexto y trazabilidad a la jurisprudencia necesitas sincronizar la legislación vigente y consolidada del BOE, aprovechando identificadores ELI y referencias cruzadas.
+
+6.4 Datos abiertos y reutilización
+
+España tiene un marco formal de reutilización del sector público y normas técnicas de interoperabilidad para reutilización de recursos de información. Eso te obliga a diseñar bien:
+
+procedencia
+licencia/condiciones
+integridad
+versionado
+no desnaturalización del contenido
+7. Diseño del buscador: experiencia realmente intuitiva
+
+La gran diferencia entre un buscador mediocre y uno útil en jurídico está en la combinación de simplicidad + profundidad.
+
+7.1 Home
+
+Debe ofrecer solo 3 entradas claras:
+
+Buscar jurisprudencia
+Preguntar al asistente
+Explorar por materia
+
+Encima, un único campo central:
+
+“Busca por concepto, artículo, ECLI, ROJ, ponente, tribunal o pregunta en lenguaje natural”
+
+7.2 Modo búsqueda
+
+Interfaz con dos niveles:
+
+Búsqueda simple
+
+texto libre
+sugerencias en vivo
+autocompletado de normas, órganos y materias
+ejemplos de consultas
+
+Búsqueda avanzada
+
+órgano
+jurisdicción
+tipo de resolución
+fecha desde / hasta
+ECLI
+ROJ
+número de recurso
+ponente
+legislación citada
+idioma
+solo sentencias de actualidad / recientes
+
+Esto replica y mejora la lógica que ya usan los buscadores oficiales españoles.
+
+7.3 Página de resultados
+
+Cada ficha debería mostrar:
+
+título normalizado
+órgano y sala
+fecha
+ROJ / ECLI
+breve sumario
+materias
+normas citadas
+2 o 3 fragmentos destacados
+botones: “ver resolución”, “resumir”, “comparar”, “guardar”
+
+Además, filtros laterales persistentes y ordenaciones:
+
+relevancia
+fecha descendente
+mayor autoridad
+más citada
+más similar a la consulta
+7.4 Página de documento
+
+La página del documento es clave. Debe tener 5 pestañas:
+
+Texto completo
+Resumen
+Fundamentos clave
+Normas y resoluciones citadas
+Historial y documentos relacionados
+
+Y un panel lateral fijo con:
+
+órgano
+ponente
+fecha
+ECLI/ROJ
+descargar
+compartir enlace estable
+citar
+7.5 Chatbot
+
+El chatbot no debe ser una caja negra. Tiene que responder con esta estructura:
+
+respuesta breve
+criterio jurídico identificado
+resoluciones citadas
+fragmentos relevantes
+nivel de confianza
+advertencia de no sustitución del asesoramiento profesional
+8. Diseño del chatbot jurídico
+8.1 Casos de uso
+“¿Qué dice el Supremo sobre despido disciplinario por uso indebido del correo?”
+“Dame jurisprudencia reciente sobre cláusulas suelo”
+“Compara doctrina del TS y del TC sobre prescripción”
+“¿Qué sentencias citan el artículo X?”
+“Resume esta línea jurisprudencial desde 2021”
+8.2 Flujo interno del chatbot
+detectar intención
+clasificar si la consulta es:
+informativa
+búsqueda documental
+comparativa
+cronológica
+por artículo/norma
+por identificador
+reescribir la consulta a formato jurídico
+ejecutar búsqueda híbrida:
+BM25 / full-text
+filtros estructurados
+búsqueda vectorial
+reranking jurídico
+construir respuesta solo con contexto recuperado
+añadir citas y enlaces
+auditar la salida
+8.3 Reglas de seguridad del chatbot
+no inventar sentencias
+no responder sin citar fuente
+no ocultar incertidumbre
+no presentar como “doctrina consolidada” algo minoritario o aislado
+distinguir jurisprudencia del TS, doctrina del TC y resoluciones de menor jerarquía
+distinguir fuente oficial de comentario editorial
+bloquear consultas que pidan reidentificación de personas anonimizadas
+9. Motor de búsqueda: cómo hacerlo bien
+
+Tu buscador debe ser híbrido.
+
+9.1 Búsqueda léxica
+
+Usa OpenSearch/Elasticsearch con:
+
+BM25
+stemming español
+sinónimos jurídicos
+normalización de tildes
+expansión de abreviaturas:
+TS, TC, TSJ, AP, AN, LEC, LECrim, ET, CC, CP, LRJS, LJCA
+9.2 Búsqueda estructurada
+
+Campos con boosts:
+
+ECLI exacto muy alto
+ROJ exacto muy alto
+artículo de norma citado alto
+ponente medio
+órgano alto
+fecha por recencia configurable
+sumario y fundamentos más peso que texto periférico
+9.3 Búsqueda semántica
+
+Embeddings sobre:
+
+sumario
+hechos
+fundamentos
+fallo
+metadatos contextuales
+9.4 Reranking jurídico
+
+Un reranker debería valorar:
+
+coincidencia jurídica real, no solo léxica
+jerarquía del órgano
+actualidad
+cercanía al área del derecho
+si la norma citada coincide
+si el tipo procesal coincide
+autoridad del precedente
+10. Arquitectura RAG específica para jurisprudencia
+
+La web debería usar un RAG jurídico trazable, no un chatbot genérico.
+
+Pipeline recomendado
+Retriever 1: full-text y filtros
+Retriever 2: vector search
+Fusion
+Reranker
+Context packer
+LLM with citations
+Post-validator
+Chunking
+
+No trocees solo por tamaño. Trocea por estructura jurídica:
+
+encabezado y metadatos
+antecedentes / hechos
+fundamentos jurídicos
+fallo
+votos particulares
+Post-validación
+
+Antes de mostrar la respuesta:
+
+verificar que todas las citas existen
+verificar que el texto citado pertenece al documento correcto
+verificar que la conclusión está sustentada por los documentos recuperados
+11. Cumplimiento normativo y legal
+
+Esta parte no es opcional.
+
+11.1 Protección de datos
+
+El CENDOJ publica resoluciones anonimizadas y lo hace en cumplimiento de la normativa de protección de datos. Tu sistema debe preservar esa anonimización y prohibir cualquier función de reidentificación o enriquecimiento con datos externos que rompa esa protección.
+
+11.2 Reutilización del sector público
+
+Tu plataforma debe revisar:
+
+Ley 37/2007
+Ley 18/2015
+Real Decreto 1495/2011
+Norma Técnica de Interoperabilidad de reutilización
+
+Punto clave: la reutilización no debe desnaturalizar ni falsear la información, y puede estar sujeta a modalidades y condiciones concretas.
+
+11.3 Transparencia de IA
+
+El chatbot debe etiquetar claramente:
+
+contenido oficial recuperado
+resumen automático
+clasificación temática automática
+respuesta generada
+11.4 Términos y avisos
+
+Necesitas:
+
+aviso legal
+política de privacidad
+política de cookies
+condiciones de uso
+política de uso responsable del asistente
+nota expresa de que no constituye asesoramiento jurídico individualizado
+12. Estrategia de contenidos y metadatos
+
+No basta con indexar PDFs. Debes construir una capa editorial estructurada.
+
+Taxonomía mínima
+rama del derecho
+submateria
+institución jurídica
+fase procesal
+tipo de conflicto
+sector económico
+colectivo afectado
+derechos fundamentales implicados
+Ontología útil
+norma → artículo → concepto
+sentencia → norma citada
+sentencia → sentencia citada
+sentencia → doctrina relacionada
+sentencia → línea temporal
+sentencia → territorio
+sentencia → órgano
+Valor editorial fase 2
+resúmenes técnicos revisados
+“criterio clave”
+alertas de cambios jurisprudenciales
+comparador de sentencias
+mapas de doctrina por artículo
